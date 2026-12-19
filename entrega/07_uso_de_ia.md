@@ -6,13 +6,16 @@ Em conformidade com `REGRAS.md` (seção 3), este documento registra de forma tr
 |---|---|---|
 | **Antigravity (Google Gemini)** | Setup, `T1` a `T8` | Apoio na preparação do ambiente (diagnóstico de Python 3.12), estruturação e redação inicial de documentos (`T1`, `T2`, `T3`, `T5`, `T6`, `T8`), geração assistida de casos parametrizados e utilitários sintéticos (`T4`), configuração inicial do workflow GitHub Actions e `README.md` (`T7`), e orientação para execução independente de cada teste no VS Code. |
 
-## Principais pedidos (prompts)
+## Principais pedidos (prompts) por etapa
 
-1. Alinhamento do fluxo de trabalho por etapas com revisão crítica e verificação de aderência às regras e prazos do desafio.
-2. Contextualização dos requisitos funcionais (`RF01`–`RF06`) e regras de negócio (`RN01`–`RN11`) e discussão crítica de cada item `AMB-01` a `AMB-12` da análise da especificação.
-3. Auditoria de lacunas na tabela de riscos do plano de testes (`entrega/02_plano_de_testes.md`) para confirmar que nenhum requisito ou regra ficou descoberto.
-4. Geração de instruções passo a passo para executar localmente no VS Code a suíte completa, a cobertura e cada falha real (`--runxfail`) de `DEF-01` a `DEF-17`.
-5. Revisão de consistência entre os entregáveis (`AMB-NN`, `CT-NNN`, `DEF-NN`, testes `pytest`, revisão de `T6`, CI `T7` e relatório final `T8`).
+| Etapa / Entregável | Pedido (resumo fiel) | Resultado e ação de revisão |
+|---|---|---|
+| **Setup e alinhamento** | Trabalhar em cópia isolada no workspace com revisão passo a passo; confirmar aderência a `REGRAS.md`/`INSTRUCOES.md`; verificar viabilidade do prazo (`19/12/2026 às 00:00`) e autorizar instalação do Python 3.12 (64-bit) sem alterar `requirements.txt`. | Cópia fiel feita, 1º commit original preservado (`038e653`), `.venv` criado com Python 3.12.10 e `3/3` testes iniciais passando. |
+| **T1 — Análise da especificação** (`entrega/01_analise_especificacao.md`) | *"Me contextualiza no que são esses 'RF' que você propôs"* e revisão comentada ponto a ponto de `AMB-01` a `AMB-12`, pedindo conferência de coerência e recontextualização de interpretações. | Distinção reforçada entre `RF` (endpoints) e `RN` (regras de negócio), além de separar ambiguidades reais de defeitos (`RN06` sem peso no cálculo, `data_partida` já padronizada vs. `criada_em`, `RN11` como defeito crítico). |
+| **T2 — Plano de testes** (`entrega/02_plano_de_testes.md`) | *"Sinto que faltam alguns testes, só confira de novo se não está faltando nenhum"* e *"revise tudo feito para ver se nada escapou"*. | Adicionados `R-11` (`RN05` e `pracas_pedagio`), equivalência `RF01`/`RF02`, não-efeito-colateral de cotação, consulta `RF03` e filtros combinados em `RF04`, além de ajuste preventivo de redação no cronograma. |
+| **T4 — Automação** (`tests/`) | *"Preciso fazer também os ditos testes para ter certeza se está tudo nos conformes; me mostre como fazer cada um no VS Code."* | Execução independente no VS Code de `pytest`, `pytest -v --cov=app --cov-report=term-missing` e `pytest --runxfail --tb=short`, confirmando `131 passed, 38 xfailed` e `99%` de cobertura em `app/`. |
+| **T3 e T5 — Casos e defeitos** (`entrega/03_casos_de_teste.md`, `entrega/04_defeitos.md`) | Liberação após confirmação dos testes e reprodução individual no VS Code de todos os comandos de `DEF-01` a `DEF-17` (em duas rodadas: `DEF-01`–`09` e `DEF-10`–`17`). | Evidências reais e cálculos conferidos contra a especificação em todos os 17 defeitos; `CT-001`–`CT-073` sincronizados entre T1, T3, T4 e T5. |
+| **T6, T7 e T8 — Revisão de IA, CI e relatórios** (`05_revisao_testes_ia.md`, `.github/workflows/testes.yml`, `README.md`, `06_relatorio_final.md`, `07_uso_de_ia.md`) | Confirmação de autoria e da cadeia de auditoria (`AMB` → `R` → `CT` → `tests/` → `DEF` → `T6/T7/T8`), orientação segura para push no GitHub (sem compartilhar tokens), verificação do CI verde (`31s`), auditoria final de completude e detalhamento deste histórico de prompts. | `app/` e `revisao_ia/` confirmados intactos (`git diff 038e653`), `0` links Markdown quebrados, CI verde no GitHub Actions e histórico transparente de uso de IA consolidado. |
 
 ## O que conferi, corrigi ou descartei
 
