@@ -1,0 +1,52 @@
+name: CI - Testes RotaCerta API
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Executar suíte pytest com cobertura
+        shell: bash
+        run: |
+          set -o pipefail
+          pytest -v --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=pytest-report.xml | tee pytest-output.txt
+
+      - name: Publicar resumo no GitHub Step Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Resultados da Suíte — RotaCerta API"
+            echo '```text'
+            tail -n 30 pytest-output.txt || echo "Arquivo pytest-output.txt não gerado."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar artefatos de teste e cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-pytest-e-cobertura
+          path: |
+            coverage.xml
+            pytest-report.xml
+            pytest-output.txt
+          if-no-files-found: warn
